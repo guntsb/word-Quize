@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Story Test 5 – Word Quiz</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --p:#1a5fa8; --pp:#eaf2ff;
+  --g:#1a7a4a; --gp:#eafaf1;
+  --or:#c8622a;
+  --ok:#00b894; --no:#e17055;
+  --tx:#1a1a1a; --mu:#666; --bd:#ccc; --bg:#eae4d8;
+}
+body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:var(--bg);min-height:100vh;padding:18px 12px 60px;}
+
+.top{max-width:820px;margin:0 auto 16px;}
+.t-title{font-size:1.1rem;font-weight:800;color:var(--or);margin-bottom:2px;}
+.t-sub{font-size:0.74rem;color:var(--mu);margin-bottom:10px;}
+.tab-row,.filter-row{display:-webkit-flex;display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.tab-btn{padding:7px 14px;font-size:0.8rem;font-weight:700;border:1.5px solid var(--bd);border-radius:20px;background:white;color:var(--mu);cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.tab-btn.on{background:var(--or);color:white;border-color:var(--or);}
+.sec-btn{padding:5px 12px;font-size:0.76rem;font-weight:700;border:1.5px solid var(--bd);border-radius:20px;background:white;color:var(--mu);cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.sec-btn.on-all{background:#555;color:white;border-color:#555;}
+.sec-btn.on-p  {background:var(--p);color:white;border-color:var(--p);}
+.sec-btn.on-g  {background:var(--g);color:white;border-color:var(--g);}
+
+.page{background:white;max-width:820px;margin:0 auto 20px;padding:0 22px 26px;box-shadow:0 4px 18px rgba(0,0,0,.1);border:1px solid var(--bd);}
+.page.hid{display:none;}
+.ph{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline;gap:12px;padding:9px 14px;margin:0 -22px 16px;color:white;}
+.ph.pp{background:var(--p);}
+.ph.gp{background:var(--g);}
+.ph-a{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;}
+.ph-b{font-size:11px;font-weight:600;}
+.ph-c{font-size:10px;font-style:italic;margin-left:auto;}
+
+.wbank{margin-bottom:14px;padding:10px 12px;border:1.5px dashed var(--bd);border-radius:10px;background:#fafafa;}
+.wbl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin-bottom:7px;}
+.wbch{display:-webkit-flex;display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;border:1.5px solid var(--bd);background:white;color:var(--tx);}
+.chip.used{opacity:.2;text-decoration:line-through;}
+
+.qi{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:7px;padding:8px 0;border-bottom:1.5px dashed #e0e0e0;}
+.qi:last-child{border-bottom:none;}
+.qn{font-size:10.5px;font-weight:800;color:#bbb;min-width:21px;text-align:right;flex-shrink:0;}
+.qs{font-size:13.5px;color:var(--tx);line-height:1.5;flex:1;}
+.wi{display:inline-block;border:none;border-bottom:1.5px solid #888;min-width:75px;width:90px;font-size:13.5px;font-family:inherit;font-weight:700;background:transparent;outline:none;padding:0 2px 1px;vertical-align:bottom;-webkit-appearance:none;color:var(--p);}
+.ga .wi{color:var(--g);}
+.wi.ok{color:var(--ok)!important;border-bottom-color:var(--ok);}
+.wi.no{color:var(--no)!important;border-bottom-color:var(--no);}
+.wi.rv{color:var(--or)!important;border-bottom-color:var(--or);}
+.qr{font-size:12px;min-width:15px;text-align:center;flex-shrink:0;}
+
+.acts{display:-webkit-flex;display:flex;gap:7px;margin-top:14px;flex-wrap:wrap;-webkit-align-items:center;align-items:center;}
+.bch{padding:8px 18px;font-size:0.8rem;font-weight:800;border:none;border-radius:10px;color:white;cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.bp{background:var(--p);}
+.bg{background:var(--g);}
+.bsh,.brs{padding:7px 12px;font-size:0.76rem;font-weight:700;border:1.5px solid var(--bd);border-radius:10px;background:white;color:var(--mu);cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.ssc{font-size:0.76rem;font-weight:700;color:var(--mu);margin-left:auto;}
+.ssc span{color:var(--or);}
+
+.dbnk{margin-bottom:12px;padding:10px 12px;border:1.5px dashed var(--bd);border-radius:10px;background:#fafafa;}
+.dbl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin-bottom:8px;}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px;}
+.de{font-size:11.5px;color:var(--tx);line-height:1.3;display:-webkit-flex;display:flex;gap:5px;}
+.dl{font-weight:800;min-width:18px;flex-shrink:0;}
+.dl.pc{color:var(--p);} .dl.gc{color:var(--g);}
+.drows{display:-webkit-flex;display:flex;flex-direction:column;}
+.drow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:7px;padding:7px 0;border-bottom:1.5px dashed #e0e0e0;}
+.drow:last-child{border-bottom:none;}
+.drn{font-size:10.5px;font-weight:800;color:#bbb;min-width:21px;text-align:right;flex-shrink:0;}
+.drw{font-size:14px;font-weight:800;min-width:88px;flex-shrink:0;color:var(--tx);}
+.drk{font-size:10.5px;color:var(--mu);flex-shrink:0;min-width:80px;}
+.di{width:34px;text-align:center;font-size:14px;font-weight:800;border:none;border-bottom:1.5px solid #999;background:transparent;outline:none;-webkit-appearance:none;font-family:inherit;text-transform:uppercase;color:var(--p);}
+.ga .di{color:var(--g);}
+.di.ok{color:var(--ok)!important;border-bottom-color:var(--ok);}
+.di.no{color:var(--no)!important;border-bottom-color:var(--no);}
+.di.rv{color:var(--or)!important;border-bottom-color:var(--or);}
+.drr{font-size:12px;min-width:15px;}
+.dhi{font-size:10.5px;color:var(--mu);flex:1;display:none;}
+.dhi.show{display:block;}
+
+.sent-top{max-width:820px;margin:0 auto 14px;display:-webkit-flex;display:flex;gap:6px;flex-wrap:wrap;}
+.sent-sub-btn{padding:5px 12px;font-size:0.74rem;font-weight:700;border:1.5px solid var(--bd);border-radius:20px;background:white;color:var(--mu);cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.sent-sub-btn.on-v{background:#5b4fca;color:white;border-color:#5b4fca;}
+.sent-sub-btn.on-s{background:var(--or);color:white;border-color:var(--or);}
+.sent-sub-btn.on-a{background:#444;color:white;border-color:#444;}
+
+.sent-card{background:white;max-width:820px;margin:0 auto;padding:0 22px 26px;box-shadow:0 4px 18px rgba(0,0,0,.1);border:1px solid var(--bd);}
+.sent-ph{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:10px;padding:9px 14px;margin:0 -22px 16px;color:white;}
+.sent-ph.pp{background:var(--p);}
+.sent-ph.gp{background:var(--g);}
+.sent-ph-left{display:-webkit-flex;display:flex;flex-direction:column;gap:2px;}
+.sent-ph-sec{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.9;}
+.sent-ph-word{font-size:13px;font-weight:800;}
+.sent-ph-right{margin-left:auto;text-align:right;}
+.sent-prog-n{font-size:11px;font-weight:700;opacity:.9;}
+.sent-score{font-size:12px;font-weight:800;background:rgba(255,255,255,0.25);padding:3px 10px;border-radius:20px;margin-top:3px;}
+.sent-prog-track{height:5px;background:#e4e4e4;overflow:hidden;margin:0 -22px 16px;margin-top:-16px;}
+.sent-prog-fill{height:100%;background:var(--or);-webkit-transition:width .4s;transition:width .4s;}
+.sent-instruction{font-size:12px;color:var(--mu);margin-bottom:10px;}
+.sent-instruction span{font-weight:700;color:var(--tx);}
+
+.ans-area{min-height:52px;padding:9px 10px;border:2px dashed var(--bd);border-radius:12px;margin-bottom:10px;display:-webkit-flex;display:flex;flex-wrap:wrap;gap:6px;-webkit-align-items:flex-start;align-items:flex-start;background:#fafbff;}
+.ans-area.ok-bg{border-color:var(--ok);background:#f0fff8;}
+.ans-area.no-bg{border-color:var(--no);background:#fff5f3;}
+.ans-ph{font-size:11.5px;color:#bbb;font-style:italic;padding:4px 0;}
+.pool-area{display:-webkit-flex;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:36px;}
+.wchip{padding:6px 12px;border-radius:20px;font-size:13px;font-weight:700;border:1.5px solid var(--bd);background:white;color:var(--tx);cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.wchip:active:not(:disabled){opacity:.7;}
+.wchip:disabled{cursor:default;}
+.wchip.pool-chip.gone{visibility:hidden;pointer-events:none;}
+.ans-pp .wchip.placed-chip{border-color:var(--p);background:var(--pp);color:var(--p);}
+.ans-gp .wchip.placed-chip{border-color:var(--g);background:var(--gp);color:var(--g);}
+
+.sent-fb{display:none;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:10px;}
+.sent-fb.show{display:block;}
+.sent-fb.ok{background:#f0fff8;color:#00695c;border:1px solid #b2dfdb;}
+.sent-fb.no{background:#fff5f3;color:#b71c1c;border:1px solid #ffcdd2;}
+.ans-reveal{font-size:12px;margin-top:5px;opacity:.85;font-weight:600;}
+
+.sent-acts{display:-webkit-flex;display:flex;gap:8px;flex-wrap:wrap;-webkit-align-items:center;align-items:center;}
+.sent-check{padding:9px 20px;font-size:0.8rem;font-weight:800;border:none;border-radius:10px;color:white;cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.sent-check:disabled{opacity:.4;cursor:default;}
+.sent-check.pp{background:var(--p);}
+.sent-check.gp{background:var(--g);}
+.sent-check.mn{background:#5b4fca;}
+.sent-next{display:none;padding:9px 20px;font-size:0.8rem;font-weight:800;border:1.5px solid var(--bd);border-radius:10px;background:white;color:var(--tx);cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+.sent-next.show{display:block;}
+.sent-reset{padding:8px 14px;font-size:0.76rem;font-weight:700;border:1.5px solid var(--bd);border-radius:10px;background:white;color:var(--mu);cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+
+.result{text-align:center;padding:1.5rem 0 .5rem;}
+.rring{width:110px;height:110px;margin:0 auto 1rem;position:relative;}
+.rring svg{-webkit-transform:rotate(-90deg);transform:rotate(-90deg);width:110px;height:110px;}
+.rbg{fill:none;stroke:var(--bd);stroke-width:10;}
+.rfill{fill:none;stroke-width:10;stroke-linecap:round;-webkit-transition:stroke-dashoffset 1s ease;transition:stroke-dashoffset 1s ease;}
+.rnum{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);text-align:center;}
+.rbig{font-size:1.8rem;font-weight:800;line-height:1;}
+.rsm{font-size:.72rem;color:var(--mu);font-weight:700;}
+.rmsg{font-size:1.3rem;font-weight:800;color:var(--tx);margin-bottom:.3rem;}
+.rsub{font-size:.83rem;color:var(--mu);margin-bottom:1.2rem;line-height:1.5;}
+.retry{padding:12px 28px;color:white;border:none;border-radius:12px;font-size:.9rem;font-weight:800;cursor:pointer;-webkit-appearance:none;font-family:inherit;}
+
+.sabnk{margin-bottom:12px;padding:10px 12px;border:1.5px dashed var(--bd);border-radius:10px;background:#fafafa;}
+.sabl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin-bottom:7px;}
+.sachs{display:-webkit-flex;display:flex;flex-wrap:wrap;gap:5px;}
+.sac{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;border:1.5px solid var(--bd);background:white;color:var(--tx);}
+.sac.used{opacity:.2;text-decoration:line-through;}
+.sa-tbl{width:100%;border-collapse:collapse;}
+.sa-tbl th{font-size:11px;font-weight:800;padding:7px 9px;text-align:left;color:white;}
+.thp{background:var(--p);} .thg{background:var(--g);}
+.sa-tbl td{padding:8px 9px;border-bottom:1px solid #eee;font-size:13.5px;vertical-align:middle;}
+.sa-tbl tr:last-child td{border-bottom:none;}
+.sa-tw{font-weight:800;}
+.sai{width:100%;font-size:13px;font-weight:700;border:none;border-bottom:1.5px solid #999;background:transparent;outline:none;-webkit-appearance:none;font-family:inherit;padding:2px 0;color:var(--p);}
+.ga .sai{color:var(--g);}
+.sai.ok{color:var(--ok)!important;border-bottom-color:var(--ok);}
+.sai.no{color:var(--no)!important;border-bottom-color:var(--no);}
+.sai.rv{color:var(--or)!important;border-bottom-color:var(--or);}
+.tna{font-size:11.5px;color:#bbb;font-style:italic;}
+
+.tc{display:none;}
+.tc.on{display:block;}
+.act{background:#fff3b0!important;border-radius:4px;}
+.wi,.di,.sai{cursor:pointer;}
+.chip,.sac,.de{cursor:pointer;-webkit-user-select:none;user-select:none;}
+.de.dused{opacity:.3;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="t-title">📚 Story Test 5 · Word Quiz</div>
+  <div class="t-sub">Mon, Nov 30th &nbsp;·&nbsp; Module 9 Abuelo and the Three Bears (20 words) &nbsp;/&nbsp; Module 10 Where on Earth is my Bagel? (20 words)</div>
+  <div class="tab-row">
+    <button class="tab-btn on" id="tb-fill" onclick="setTab('fill')">✏️ 예문 빈칸 채우기</button>
+    <button class="tab-btn"    id="tb-def"  onclick="setTab('def')">📖 뜻 찾기</button>
+    <button class="tab-btn"    id="tb-ord"  onclick="setTab('ord')">🔀 문장 배열</button>
+    <button class="tab-btn"    id="tb-sa"   onclick="setTab('sa')">🔁 동의어·반의어</button>
+  </div>
+  <div class="filter-row">
+    <button class="sec-btn on-all" id="f-all" onclick="setFilter('all')">전체</button>
+    <button class="sec-btn"        id="f-p"   onclick="setFilter('p')">Abuelo and the Three Bears</button>
+    <button class="sec-btn"        id="f-g"   onclick="setFilter('g')">Where on Earth is my Bagel?</button>
+  </div>
+</div>
+
+<!-- TAB 1: Fill -->
+<div class="tc on" id="tc-fill">
+  <div class="page" id="fill-p">
+    <div class="ph pp"><span class="ph-a">Module 9</span><span class="ph-b">Home Sweet Habitat</span><span class="ph-c">Abuelo and the Three Bears · 20 words</span></div>
+    <div class="pa">
+      <div class="wbank"><div class="wbl">보기 (Word Bank)</div><div class="wbch" id="wc-p"></div></div>
+      <div id="fi-p"></div>
+      <div class="acts"><button class="bch bp" onclick="chkFill('p')">채점하기 ✓</button><button class="bsh" onclick="showFill('p')">정답 보기</button><button class="brs" onclick="rstFill('p')">다시 풀기</button><div class="ssc" id="fsc-p" style="display:none">정답 <span id="fsn-p">0</span>/<span id="fst-p">0</span></div></div>
+    </div>
+  </div>
+  <div class="page" id="fill-g">
+    <div class="ph gp"><span class="ph-a">Module 10</span><span class="ph-b">Many Cultures, One World</span><span class="ph-c">Where on Earth is my Bagel? · 20 words</span></div>
+    <div class="ga">
+      <div class="wbank"><div class="wbl">보기 (Word Bank)</div><div class="wbch" id="wc-g"></div></div>
+      <div id="fi-g"></div>
+      <div class="acts"><button class="bch bg" onclick="chkFill('g')">채점하기 ✓</button><button class="bsh" onclick="showFill('g')">정답 보기</button><button class="brs" onclick="rstFill('g')">다시 풀기</button><div class="ssc" id="fsc-g" style="display:none">정답 <span id="fsn-g">0</span>/<span id="fst-g">0</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: Def -->
+<div class="tc" id="tc-def">
+  <div class="page" id="def-p">
+    <div class="ph pp"><span class="ph-a">Module 9</span><span class="ph-b">Home Sweet Habitat</span><span class="ph-c">Abuelo and the Three Bears · 뜻 찾기</span></div>
+    <div class="pa">
+      <div class="dbnk"><div class="dbl">정의 보기 (Definition Bank)</div><div class="dgrid" id="db-p"></div></div>
+      <div class="drows" id="dm-p"></div>
+      <div class="acts"><button class="bch bp" onclick="chkDef('p')">채점하기 ✓</button><button class="bsh" onclick="showDef('p')">정답 보기</button><button class="brs" onclick="rstDef('p')">다시 풀기</button><div class="ssc" id="dsc-p" style="display:none">정답 <span id="dsn-p">0</span>/<span id="dst-p">0</span></div></div>
+    </div>
+  </div>
+  <div class="page" id="def-g">
+    <div class="ph gp"><span class="ph-a">Module 10</span><span class="ph-b">Many Cultures, One World</span><span class="ph-c">Where on Earth is my Bagel? · 뜻 찾기</span></div>
+    <div class="ga">
+      <div class="dbnk"><div class="dbl">정의 보기 (Definition Bank)</div><div class="dgrid" id="db-g"></div></div>
+      <div class="drows" id="dm-g"></div>
+      <div class="acts"><button class="bch bg" onclick="chkDef('g')">채점하기 ✓</button><button class="bsh" onclick="showDef('g')">정답 보기</button><button class="brs" onclick="rstDef('g')">다시 풀기</button><div class="ssc" id="dsc-g" style="display:none">정답 <span id="dsn-g">0</span>/<span id="dst-g">0</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: Sentence order -->
+<div class="tc" id="tc-ord">
+  <div class="sent-top">
+    <button class="sent-sub-btn on-a" id="sb-a" onclick="setSub('a')">전체</button>
+    <button class="sent-sub-btn" id="sb-v" onclick="setSub('v')">예문</button>
+    <button class="sent-sub-btn" id="sb-s" onclick="setSub('s')">스토리 요약</button>
+  </div>
+  <div class="sent-card" id="sent-card"></div>
+</div>
+
+<!-- TAB 4: Syn/Ant -->
+<div class="tc" id="tc-sa">
+  <div class="page" id="sa-p">
+    <div class="ph pp"><span class="ph-a">Story Test 5 · Mon Nov 30th</span><span class="ph-b"></span><span class="ph-c">Abuelo and the Three Bears</span></div>
+    <div class="pa">
+      <div class="sabnk"><div class="sabl">보기 (Word Bank)</div><div class="sachs" id="sac-p"></div></div>
+      <table class="sa-tbl"><thead><tr><th class="thp">Word</th><th class="thp">Synonym</th><th class="thp">Antonym</th></tr></thead><tbody id="sar-p"></tbody></table>
+      <div class="acts"><button class="bch bp" onclick="chkSA('p')">채점하기 ✓</button><button class="bsh" onclick="showSA('p')">정답 보기</button><button class="brs" onclick="rstSA('p')">다시 풀기</button><div class="ssc" id="sasc-p" style="display:none">정답 <span id="sasn-p">0</span>/<span id="sast-p">0</span></div></div>
+    </div>
+  </div>
+  <div class="page" id="sa-g">
+    <div class="ph gp"><span class="ph-a">Story Test 5 · Mon Nov 30th</span><span class="ph-b"></span><span class="ph-c">Where on Earth is my Bagel?</span></div>
+    <div class="ga">
+      <div class="sabnk"><div class="sabl">보기 (Word Bank)</div><div class="sachs" id="sac-g"></div></div>
+      <table class="sa-tbl"><thead><tr><th class="thg">Word</th><th class="thg">Synonym</th><th class="thg">Antonym</th></tr></thead><tbody id="sar-g"></tbody></table>
+      <div class="acts"><button class="bch bg" onclick="chkSA('g')">채점하기 ✓</button><button class="bsh" onclick="showSA('g')">정답 보기</button><button class="brs" onclick="rstSA('g')">다시 풀기</button><div class="ssc" id="sasc-g" style="display:none">정답 <span id="sasn-g">0</span>/<span id="sast-g">0</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════ DATA ════════════ */
+var FILL={
+  p:[
+    {w:"porch",    s:"We sat happily on the ___ watching the neighbors."},
+    {w:"arrive",   s:"She'll ___ in Seoul at noon."},
+    {w:"laugh",    s:"The class ___ed at the teacher's jokes."},
+    {w:"grumpy",   s:"He was a ___ old man."},
+    {w:"rush",     s:"They ___ed to catch the bus."},
+    {w:"tuck",     s:"She always ___s her shirt into her pants."},
+    {w:"chin",     s:"He rested his ___ in his hands."},
+    {w:"argue",    s:"They ___d against the school rule."},
+    {w:"stubborn", s:"She is very ___ and won't do what they tell her."},
+    {w:"growl",    s:"The dog started to ___ when I took away his bone."},
+    {w:"shrug",    s:"He just ___ged when we asked him for directions."},
+    {w:"blond",    alt:["blonde"], s:"She has long ___ hair."},
+    {w:"notice",   s:"The teacher didn't ___ that I wasn't in school today."},
+    {w:"decide",   s:"Judges ___ the winner in a boxing match."},
+    {w:"scratchy", s:"I can't wear that dress because it's too ___."},
+    {w:"lumpy",    s:"His old mattress is too ___."},
+    {w:"cozy",     s:"I feel safe when I fall asleep in my ___ bed."},
+    {w:"head",     s:"I am ___ing for the nearest restaurant."},
+    {w:"offer",    s:"She ___ed ideas about how we could save money."},
+    {w:"bet",      s:"I ___ they will close school tomorrow."}
+  ],
+  g:[
+    {w:"bagel",      s:"I like to eat toasted ___s with cream cheese."},
+    {w:"dart",       s:"The fish suddenly ___ed away to escape."},
+    {w:"smother",    s:"The boy ___ed his ice cream with chocolate syrup."},
+    {w:"crumb",      s:"He didn't leave a single ___ on his plate."},
+    {w:"declare",    s:"She ___d she would never speak to him again."},
+    {w:"plow",       s:"The farmer uses a ___ to break the soil."},
+    {w:"nod",        s:"He gave a ___ to show his agreement."},
+    {w:"frown",      s:"He ___ed as he read the instructions, as if puzzled."},
+    {w:"holler",     s:"His mother ___ed at him to come home for dinner."},
+    {w:"swarm",      s:"I saw a ___ of ants building a new hive."},
+    {w:"moan",       s:"The boy fell out of the tree and started to ___."},
+    {w:"delight",    s:"She unwrapped the present with ___."},
+    {w:"sprinkle",   s:"I always like to ___ nuts on my ice cream."},
+    {w:"ingredient", s:"What ___s do you need to make pancakes?"},
+    {w:"exclaim",    s:"She ___ed with delight upon hearing the news."},
+    {w:"instruct",   s:"The police ___ed her to leave immediately."},
+    {w:"sift",       s:"She ___ed flour onto the dough."},
+    {w:"knead",      s:"He ___ed the bread dough with his hands."},
+    {w:"fragrant",   s:"The cook added ___ spices to the soup."},
+    {w:"grunt",      s:"The pigs were ___ing as they ate their food."}
+  ]
+};
+
+var DEFS={
+  p:[
+    {w:"porch",    ko:"현관",              d:"a covered structure in front of the entrance to a building"},
+    {w:"arrive",   ko:"도착하다",          d:"to reach a certain place or goal"},
+    {w:"laugh",    ko:"소리내어 웃다",     d:"to smile while making sounds showing that something is funny"},
+    {w:"grumpy",   ko:"심술 난, 불평이 많은",d:"easily annoyed and complaining"},
+    {w:"rush",     ko:"급히 움직이다",     d:"to act or go quickly"},
+    {w:"tuck",     ko:"끼워넣다",          d:"to put something into a safe or convenient place"},
+    {w:"chin",     ko:"턱",                d:"the part of the face below the mouth and above the neck"},
+    {w:"argue",    ko:"언쟁을 하다",       d:"to express disagreement; quarrel"},
+    {w:"stubborn", ko:"고집스러운",        d:"not willing to accept change, help, or control"},
+    {w:"growl",    ko:"으르렁거리다",      d:"to make a low, rough sound, usually in anger"},
+    {w:"shrug",    ko:"(어깨를) 으쓱하다", d:"to raise the shoulders to show one does not know, care, or is not responsible"},
+    {w:"blond",    ko:"금발의, 금색의",    d:"having a light yellow color"},
+    {w:"notice",   ko:"알아차리다",        d:"to see or become conscious of something or someone"},
+    {w:"decide",   ko:"결정하다",          d:"to choose something, especially after thinking carefully"},
+    {w:"scratchy", ko:"따끔거리는",        d:"rough and unpleasant to the touch"},
+    {w:"lumpy",    ko:"혹 투성이의",       d:"full of or covered with bumps"},
+    {w:"cozy",     ko:"편안한",            d:"warm and snug in a comfortable way"},
+    {w:"head",     ko:"향하다",            d:"to move toward a certain goal or in a certain direction"},
+    {w:"offer",    ko:"제안하다",          d:"to present something for someone to accept or reject"},
+    {w:"bet",      ko:"장담하다",          d:"to feel sure or confident without knowing something as a fact"}
+  ],
+  g:[
+    {w:"bagel",      ko:"베이글",            d:"a small type of bread made in the shape of a ring"},
+    {w:"dart",       ko:"쏜살같이 움직이다", d:"to move quickly"},
+    {w:"smother",    ko:"듬뿍 바르다",       d:"to cover completely and thickly"},
+    {w:"crumb",      ko:"부스러기",          d:"a very small piece of bread, cake, or biscuit"},
+    {w:"declare",    ko:"선언하다",          d:"to say strongly or firmly"},
+    {w:"plow",       ko:"쟁기",              d:"a large farming tool with blades that dig into the earth to prepare the soil for planting"},
+    {w:"nod",        ko:"(고개를) 끄덕임",   d:"an up and down movement of the head"},
+    {w:"frown",      ko:"찡그리다",          d:"to look displeased; to have an angry look"},
+    {w:"holler",     ko:"소리지르다",        d:"to cry out, yell, or shout"},
+    {w:"swarm",      ko:"(곤충의) 떼",       d:"a large number of insects moving together in a group"},
+    {w:"moan",       ko:"신음하다",          d:"to make a long, low sound of pain, suffering, or another strong emotion"},
+    {w:"delight",    ko:"큰 기쁨",           d:"great pleasure or joy"},
+    {w:"sprinkle",   ko:"뿌리다",            d:"to drop a few pieces or scatter something over a surface"},
+    {w:"ingredient", ko:"재료",              d:"one of the parts of a mixture"},
+    {w:"exclaim",    ko:"외치다",            d:"to speak suddenly and with strong feeling"},
+    {w:"instruct",   ko:"지시하다",          d:"to order or tell someone to do something in a formal way"},
+    {w:"sift",       ko:"체로 치다",         d:"to shake a powdered substance through a sieve"},
+    {w:"knead",      ko:"반죽하다",          d:"to mix by pressing, folding, and pulling"},
+    {w:"fragrant",   ko:"향기로운",          d:"having a pleasant smell"},
+    {w:"grunt",      ko:"꿀꿀 소리를 내다",  d:"to make a low, rough noise"}
+  ]
+};
+
+/* 예문 문장 배열 = FILL 문장에서 자동 생성, 스토리 요약 = 워크북 요약 페이지 문장 */
+var STORY={
+  p:[
+    "Once the Bear family lived in the woods.",
+    "Papa Bear woke up grumpy and hungry wishing for frijoles, bean soup.",
+    "The soup was too hot though, so Papa Bear, Mama Bear and Osito decided to take a walk.",
+    "Just then, Trencitas, who was called that way for her long black braids, visited her friend, Osito, who was not home.",
+    "Trencitas tasted some beans, tried to rest in a chair but broke it.",
+    "Feeling sleepy, she went upstairs and fell asleep in bed.",
+    "When the Bear family came home, they found her and decided to take her home safely.",
+    "In return, Trencitas offered them frijoles and they all enjoyed a meal together.",
+    "Emilio now understands that it is important to be patient.",
+    "Even though waiting for something can be hard, the wait often leads to a lot of fun."
+  ],
+  g:[
+    "Yum Yung lives in a town in the mountains and he wants a New York bagel.",
+    "To order a bagel, he carries a message to a mountaintop, ties it to a pigeon's leg, and sends it to New York.",
+    "He waits but the pigeon does not return.",
+    "Yum Yung visits three people to ask if they have seen his missing bagel: Farmer Ahn, Fisherman Kee, and Beekeeper Lee.",
+    "They know nothing about bagels.",
+    "Yum Yung rushed into Oh's Heavenly Bakery.",
+    "The pigeon is tapping on the window with a message and a reply.",
+    "But Baker Oh does not have all the special ingredients.",
+    "Fortunately, Farmer Ahn brings flour, Fisherman Kee brings sea salt, and Beekeeper Lee brings honey.",
+    "At last, Yum Yung can have his bagel!"
+  ]
+};
+
+var SA={
+  p:[
+    {w:"arrive",   syn:"come",      ant:"depart"},
+    {w:"lumpy",    syn:"bumpy",     ant:"smooth"},
+    {w:"stubborn", syn:"obstinate", ant:"docile"},
+    {w:"notice",   syn:"observe",   ant:"miss"}
+  ],
+  g:[
+    {w:"smother",  syn:"cover",     ant:null},
+    {w:"holler",   syn:"shout",     ant:"whisper"},
+    {w:"delight",  syn:"pleasure",  ant:"disappointment"},
+    {w:"fragrant", syn:"aromatic",  ant:"foul"}
+  ]
+};
+
+var SENT={p:{v:[],s:[]},g:{v:[],s:[]}};
+['p','g'].forEach(function(s){
+  FILL[s].forEach(function(it){
+    SENT[s].v.push({lbl:it.w,ws:it.s.replace('___',it.w).split(' ')});
+  });
+  STORY[s].forEach(function(t,i){
+    SENT[s].s.push({lbl:'Story '+(i+1),ws:t.split(' ')});
+  });
+});
+
+/* ════════════ HELPERS ════════════ */
+function shuf(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
+var AL="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var dLmap={p:{},g:{}};
+var activeTab='fill', activeSec='all', activeSub='a';
+function isRight(val,item){var v=val.trim().toLowerCase();if(v===item.w.toLowerCase())return true;return !!(item.alt&&item.alt.indexOf(v)>-1);}
+
+/* ════════════ TAB 1: FILL ════════════ */
+function cid(s,w){return 'c-'+s+'-'+w.replace(/[\s-]/g,'_');}
+function renderFill(s){
+  var D=FILL[s];
+  document.getElementById('wc-'+s).innerHTML=shuf(D.map(function(x){return x.w;})).map(function(w){return '<span class="chip" id="'+cid(s,w)+'">'+w+'</span>';}).join('');
+  document.getElementById('fi-'+s).innerHTML=D.map(function(item,i){var p=item.s.split('___');return '<div class="qi"><span class="qn">'+(i+1)+'</span><span class="qs">'+p[0]+'<input class="wi" type="text" id="inp-'+s+'-'+i+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="syncC(\''+s+'\','+i+')" placeholder="________">'+(p[1]||'')+'</span><span class="qr" id="r-'+s+'-'+i+'"></span></div>';}).join('');
+  document.getElementById('fsc-'+s).style.display='none';
+}
+function syncC(s,i){var item=FILL[s][i];var inp=document.getElementById('inp-'+s+'-'+i);var chip=document.getElementById(cid(s,item.w));if(chip)chip.className=isRight(inp.value,item)?'chip used':'chip';}
+function chkFill(s){var D=FILL[s];var ok=0;D.forEach(function(item,i){var inp=document.getElementById('inp-'+s+'-'+i);var res=document.getElementById('r-'+s+'-'+i);var chip=document.getElementById(cid(s,item.w));if(!inp)return;if(isRight(inp.value,item)){inp.className='wi ok';res.textContent='✓';if(chip)chip.className='chip used';ok++;}else{inp.className='wi no';res.textContent='✗';}inp.disabled=true;});document.getElementById('fsc-'+s).style.display='block';document.getElementById('fsn-'+s).textContent=ok;document.getElementById('fst-'+s).textContent=D.length;}
+function showFill(s){FILL[s].forEach(function(item,i){var inp=document.getElementById('inp-'+s+'-'+i);var chip=document.getElementById(cid(s,item.w));if(!inp)return;inp.value=item.w;inp.className='wi rv';inp.disabled=true;if(chip)chip.className='chip used';document.getElementById('r-'+s+'-'+i).textContent='';});document.getElementById('fsc-'+s).style.display='none';}
+function rstFill(s){renderFill(s);}
+
+/* ════════════ TAB 2: DEF ════════════ */
+function renderDef(s){
+  var D=DEFS[s];var idx=shuf(D.map(function(_,i){return i;}));var lm={};idx.forEach(function(di,pos){lm[di]=AL[pos];});dLmap[s]=lm;
+  var cls=s==='p'?'pc':'gc';
+  document.getElementById('db-'+s).innerHTML=idx.map(function(di,pos){return '<div class="de"><span class="dl '+cls+'">'+AL[pos]+'.</span><span>'+D[di].d+'</span></div>';}).join('');
+  document.getElementById('dm-'+s).innerHTML=D.map(function(item,i){return '<div class="drow"><span class="drn">'+(i+1)+'</span><span class="drw">'+item.w+'</span><span class="drk">'+item.ko+'</span><input class="di" type="text" id="di-'+s+'-'+i+'" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="?"><span class="drr" id="dr-'+s+'-'+i+'"></span><span class="dhi" id="dh-'+s+'-'+i+'">→ '+item.d+'</span></div>';}).join('');
+  document.getElementById('dsc-'+s).style.display='none';
+}
+function chkDef(s){var D=DEFS[s];var lm=dLmap[s];var ok=0;D.forEach(function(_,i){var inp=document.getElementById('di-'+s+'-'+i);var res=document.getElementById('dr-'+s+'-'+i);if(!inp)return;var v=inp.value.trim().toUpperCase();if(v===lm[i]){inp.className='di ok';res.textContent='✓';ok++;}else{inp.className='di no';res.textContent='✗';document.getElementById('dh-'+s+'-'+i).className='dhi show';}inp.disabled=true;});document.getElementById('dsc-'+s).style.display='block';document.getElementById('dsn-'+s).textContent=ok;document.getElementById('dst-'+s).textContent=D.length;}
+function showDef(s){var D=DEFS[s];var lm=dLmap[s];D.forEach(function(_,i){var inp=document.getElementById('di-'+s+'-'+i);if(!inp)return;inp.value=lm[i];inp.className='di rv';inp.disabled=true;document.getElementById('dh-'+s+'-'+i).className='dhi show';document.getElementById('dr-'+s+'-'+i).textContent='';});document.getElementById('dsc-'+s).style.display='none';}
+function rstDef(s){renderDef(s);}
+
+/* ════════════ TAB 3: SENTENCE ORDER ════════════ */
+var SO={qs:[],cur:0,score:0,placed:[],answered:false,scr:[]};
+
+function buildSentQs(){
+  var secs=activeSec==='all'?['p','g']:[activeSec];
+  var qs=[];
+  secs.forEach(function(s){
+    if(activeSub==='a'||activeSub==='v'){SENT[s].v.forEach(function(item){qs.push({lbl:item.lbl,sec:s,type:'v',correct:item.ws});});}
+    if(activeSub==='a'||activeSub==='s'){SENT[s].s.forEach(function(item){qs.push({lbl:item.lbl,sec:s,type:'s',correct:item.ws});});}
+  });
+  return shuf(qs);
+}
+function startSent(){SO.qs=buildSentQs();SO.cur=0;SO.score=0;renderSent();}
+
+function renderSent(){
+  var card=document.getElementById('sent-card');
+  if(SO.cur>=SO.qs.length){showSentResult();return;}
+  var q=SO.qs[SO.cur];SO.placed=[];SO.answered=false;
+  var total=SO.qs.length;
+  var pct=Math.round((SO.cur/total)*100);
+  var isP=q.sec==='p';
+  var phCls=isP?'pp':'gp';
+  var secName=isP?'Abuelo and the Three Bears':'Where on Earth is my Bagel?';
+  var typeName=q.type==='v'?'예문':'스토리 요약';
+  var chkCls=q.type==='s'?'mn':(isP?'pp':'gp');
+  SO.scr=shuf(q.correct.map(function(w,i){return {w:w,i:i};}));
+
+  var poolH=SO.scr.map(function(item,pi){
+    return '<button class="wchip pool-chip" id="pc-'+pi+'" onclick="placeW('+pi+')"></button>';
+  }).join('');
+  var ansCls=isP?'ans-pp':'ans-gp';
+
+  card.innerHTML=
+    '<div class="sent-ph '+phCls+'">' +
+      '<div class="sent-ph-left"><span class="sent-ph-sec">'+secName+' · '+typeName+'</span><span class="sent-ph-word">'+q.lbl+'</span></div>' +
+      '<div class="sent-ph-right"><div class="sent-prog-n">'+(SO.cur+1)+' / '+total+'</div><div class="sent-score">점수 '+SO.score+'</div></div>' +
+    '</div>' +
+    '<div class="sent-prog-track"><div class="sent-prog-fill" style="width:'+pct+'%"></div></div>' +
+    '<div class="sent-instruction">단어를 눌러 <span>올바른 순서</span>로 문장을 완성하세요.<br>놓은 단어를 다시 누르면 취소돼요.</div>' +
+    '<div class="ans-area '+ansCls+'" id="ans-area"><span class="ans-ph">여기에 단어를 눌러 넣으세요</span></div>' +
+    '<div class="pool-area" id="pool-area">'+poolH+'</div>' +
+    '<div class="sent-fb" id="sent-fb"></div>' +
+    '<div class="sent-acts">' +
+      '<button class="sent-check '+chkCls+'" id="sent-check" onclick="checkSent()" disabled>확인하기 ✓</button>' +
+      '<button class="sent-next" id="sent-next" onclick="nextSent()">'+(SO.cur+1<total?'다음 문제 →':'결과 보기 →')+'</button>' +
+      '<button class="sent-reset" onclick="clearSent()">지우기</button>' +
+    '</div>';
+  SO.scr.forEach(function(item,pi){document.getElementById('pc-'+pi).textContent=item.w;});
+}
+
+function placeW(pi){
+  var btn=document.getElementById('pc-'+pi);
+  if(!btn||btn.classList.contains('gone')||SO.answered)return;
+  btn.classList.add('gone');
+  SO.placed.push({w:SO.scr[pi].w,pi:pi});
+  redrawAns();
+  if(SO.placed.length===SO.qs[SO.cur].correct.length)document.getElementById('sent-check').disabled=false;
+}
+function removeW(idx){
+  if(SO.answered)return;
+  var item=SO.placed[idx];
+  SO.placed.splice(idx,1);
+  var btn=document.getElementById('pc-'+item.pi);
+  if(btn)btn.classList.remove('gone');
+  document.getElementById('sent-check').disabled=true;
+  redrawAns();
+}
+function redrawAns(){
+  var area=document.getElementById('ans-area');
+  if(!area)return;
+  if(SO.placed.length===0){area.innerHTML='<span class="ans-ph">여기에 단어를 눌러 넣으세요</span>';return;}
+  area.innerHTML=SO.placed.map(function(item,idx){return '<button class="wchip placed-chip" id="pl-'+idx+'" onclick="removeW('+idx+')"></button>';}).join('');
+  SO.placed.forEach(function(item,idx){document.getElementById('pl-'+idx).textContent=item.w;});
+}
+function clearSent(){
+  if(SO.answered)return;
+  SO.placed=[];
+  document.querySelectorAll('.pool-chip').forEach(function(b){b.classList.remove('gone');});
+  document.getElementById('sent-check').disabled=true;
+  redrawAns();
+}
+function checkSent(){
+  SO.answered=true;
+  var q=SO.qs[SO.cur];
+  var placed=SO.placed.map(function(x){return x.w;});
+  var isOk=JSON.stringify(placed)===JSON.stringify(q.correct);
+  var area=document.getElementById('ans-area');
+  var fb=document.getElementById('sent-fb');
+  document.getElementById('sent-check').disabled=true;
+  document.querySelectorAll('.pool-chip').forEach(function(b){b.disabled=true;});
+  document.querySelectorAll('.placed-chip').forEach(function(b){b.disabled=true;});
+  if(isOk){
+    area.classList.add('ok-bg');SO.score++;
+    fb.textContent='✓ 정답이에요!';fb.className='sent-fb show ok';
+  } else {
+    area.classList.add('no-bg');
+    fb.innerHTML='✗ 오답!<div class="ans-reveal"></div>';
+    fb.querySelector('.ans-reveal').textContent='정답: '+q.correct.join(' ');
+    fb.className='sent-fb show no';
+  }
+  document.getElementById('sent-next').className='sent-next show';
+}
+function nextSent(){SO.cur++;renderSent();}
+function showSentResult(){
+  var total=SO.qs.length;
+  var pct=Math.round((SO.score/total)*100);
+  var r=40,circ=2*Math.PI*r,offset=circ-(pct/100)*circ;
+  var msg=pct>=90?'완벽해요! 🎉':pct>=70?'잘 했어요! 👍':pct>=50?'좋은 시도! 💪':'다시 해봐요! 📚';
+  var sub=pct>=90?'모든 문장을 완벽하게 알고 있어요!':pct>=70?'조금만 더 연습하면 완벽해요!':pct>=50?'틀린 문장을 다시 복습해봐요.':'문장을 공부하고 다시 도전해봐요!';
+  var col=activeSec==='g'?'var(--g)':'var(--p)';
+  document.getElementById('sent-card').innerHTML=
+    '<div class="result">' +
+      '<div class="rring"><svg viewBox="0 0 90 90"><circle class="rbg" cx="45" cy="45" r="'+r+'"/><circle class="rfill" id="rfl" cx="45" cy="45" r="'+r+'" stroke="'+col+'" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ+'"/></svg>' +
+      '<div class="rnum"><div class="rbig" style="color:'+col+'">'+SO.score+'</div><div class="rsm">/ '+total+'</div></div></div>' +
+      '<div class="rmsg">'+msg+'</div>' +
+      '<div class="rsub">'+sub+'<br>정답률 '+pct+'%</div>' +
+      '<button class="retry" style="background:'+col+'" onclick="startSent()">다시 풀기 🔄</button>' +
+    '</div>';
+  setTimeout(function(){var rf=document.getElementById('rfl');if(rf)rf.style.strokeDashoffset=offset;},100);
+}
+
+/* ════════════ TAB 4: SYN/ANT ════════════ */
+function saId(s,w){return 'sc-'+s+'-'+w.replace(/\s/g,'_');}
+function renderSA(s){
+  var D=SA[s];var pool=[];D.forEach(function(item){pool.push(item.syn);if(item.ant)pool.push(item.ant);});
+  document.getElementById('sac-'+s).innerHTML=shuf(pool).map(function(w){return '<span class="sac" id="'+saId(s,w)+'">'+w+'</span>';}).join('');
+  document.getElementById('sar-'+s).innerHTML=D.map(function(item,i){var antTd=item.ant?'<input class="sai" type="text" id="sa-ant-'+s+'-'+i+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="syncSA(\''+s+'\',\'ant\','+i+')" placeholder="________">':'<span class="tna">N/A</span>';return '<tr><td class="sa-tw">'+item.w+'</td><td><input class="sai" type="text" id="sa-syn-'+s+'-'+i+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="syncSA(\''+s+'\',\'syn\','+i+')" placeholder="________"></td><td>'+antTd+'</td></tr>';}).join('');
+  document.getElementById('sasc-'+s).style.display='none';
+}
+function syncSA(s,t,i){var item=SA[s][i];var correct=t==='syn'?item.syn:item.ant;if(!correct)return;var inp=document.getElementById('sa-'+t+'-'+s+'-'+i);var chip=document.getElementById(saId(s,correct));if(chip)chip.className=inp.value.trim().toLowerCase()===correct.toLowerCase()?'sac used':'sac';}
+function chkSA(s){var D=SA[s];var ok=0;var tot=0;D.forEach(function(item,i){var si=document.getElementById('sa-syn-'+s+'-'+i);if(si){tot++;if(si.value.trim().toLowerCase()===item.syn.toLowerCase()){si.className='sai ok';ok++;var ch=document.getElementById(saId(s,item.syn));if(ch)ch.className='sac used';}else si.className='sai no';si.disabled=true;}if(item.ant){var ai=document.getElementById('sa-ant-'+s+'-'+i);if(ai){tot++;if(ai.value.trim().toLowerCase()===item.ant.toLowerCase()){ai.className='sai ok';ok++;var ch2=document.getElementById(saId(s,item.ant));if(ch2)ch2.className='sac used';}else ai.className='sai no';ai.disabled=true;}}});document.getElementById('sasc-'+s).style.display='block';document.getElementById('sasn-'+s).textContent=ok;document.getElementById('sast-'+s).textContent=tot;}
+function showSA(s){SA[s].forEach(function(item,i){var si=document.getElementById('sa-syn-'+s+'-'+i);if(si){si.value=item.syn;si.className='sai rv';si.disabled=true;var ch=document.getElementById(saId(s,item.syn));if(ch)ch.className='sac used';}if(item.ant){var ai=document.getElementById('sa-ant-'+s+'-'+i);if(ai){ai.value=item.ant;ai.className='sai rv';ai.disabled=true;var ch2=document.getElementById(saId(s,item.ant));if(ch2)ch2.className='sac used';}}});document.getElementById('sasc-'+s).style.display='none';}
+function rstSA(s){renderSA(s);}
+
+/* ════════════ CONTROLS ════════════ */
+function setTab(t){
+  activeTab=t;
+  ['fill','def','ord','sa'].forEach(function(x){
+    document.getElementById('tb-'+x).className='tab-btn'+(x===t?' on':'');
+    document.getElementById('tc-'+x).className='tc'+(x===t?' on':'');
+  });
+  if(t==='ord')startSent();
+}
+function setFilter(f){
+  activeSec=f;
+  ['all','p','g'].forEach(function(x){document.getElementById('f-'+x).className='sec-btn'+(x===f?' on-'+x:'');});
+  ['fill','def','sa'].forEach(function(tab){
+    ['p','g'].forEach(function(s){
+      var el=document.getElementById(tab+'-'+s);
+      if(el)el.className='page'+(f==='all'||f===s?'':' hid');
+    });
+  });
+  if(activeTab==='ord')startSent();
+}
+function setSub(sub){
+  activeSub=sub;
+  ['a','v','s'].forEach(function(x){document.getElementById('sb-'+x).className='sent-sub-btn'+(x===sub?' on-'+x:'');});
+  startSent();
+}
+
+/* ════════════ INIT ════════════ */
+(function(){
+  var nv=SENT.p.v.length+SENT.g.v.length, ns=SENT.p.s.length+SENT.g.s.length;
+  document.getElementById('sb-a').textContent='전체 ('+(nv+ns)+')';
+  document.getElementById('sb-v').textContent='예문 ('+nv+')';
+  document.getElementById('sb-s').textContent='스토리 요약 ('+ns+')';
+})();
+renderFill('p');renderFill('g');
+renderDef('p'); renderDef('g');
+renderSA('p');  renderSA('g');
+
+/* ════════════ TOUCH INPUT (키보드 없이 탭으로 입력) ════════════ */
+var ACT=null;
+function setRO(){var l=document.querySelectorAll('.wi,.di,.sai');for(var i=0;i<l.length;i++){l[i].readOnly=true;l[i].setAttribute('inputmode','none');l[i].setAttribute('onfocus','this.blur()');}ACT=null;}
+['renderFill','renderDef','renderSA'].forEach(function(n){var o=window[n];window[n]=function(s){o(s);setRO();if(n==='renderDef')markDef(s);};});
+function markDef(s){var box=document.getElementById('dm-'+s),bank=document.getElementById('db-'+s);if(!box||!bank)return;var used={};var ins=box.querySelectorAll('.di');for(var i=0;i<ins.length;i++)if(ins[i].value)used[ins[i].value.toUpperCase()]=1;var de=bank.querySelectorAll('.de');for(var j=0;j<de.length;j++){var L=de[j].querySelector('.dl').textContent.charAt(0);de[j].className=used[L]?'de dused':'de';}}
+function inputsOf(scope){return scope.querySelectorAll('.wi,.di,.sai');}
+function firstEmpty(scope){var l=inputsOf(scope);for(var i=0;i<l.length;i++)if(!l[i].disabled&&!l[i].value)return l[i];return null;}
+function setAct(el){if(ACT)ACT.classList.remove('act');ACT=el;if(el)el.classList.add('act');}
+function fire(el,scope){if(el.oninput)el.oninput();var m=scope.id&&scope.id.match(/^dm-(.)$/);if(m)markDef(m[1]);}
+function putVal(scope,val){var el=(ACT&&!ACT.disabled&&!ACT.value&&scope.contains(ACT))?ACT:firstEmpty(scope);if(!el)return;el.value=val;fire(el,scope);setAct(firstEmpty(scope));}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var inp=t.closest?t.closest('.wi,.di,.sai'):null;
+  if(inp){if(inp.disabled)return;var sc=inp.closest('.fi,[id^=fi-],[id^=dm-],[id^=sar-]')||inp.parentNode;if(inp.value){inp.value='';fire(inp,sc);}setAct(inp);return;}
+  var chip=t.closest?t.closest('.chip,.sac,.de'):null;
+  if(!chip||chip.classList.contains('used')||chip.classList.contains('dused'))return;
+  var scope=null,val='';
+  if(chip.classList.contains('chip')){var w=chip.parentNode;scope=document.getElementById('fi-'+w.id.split('-')[1]);val=chip.textContent;}
+  else if(chip.classList.contains('sac')){var w2=chip.parentNode;scope=document.getElementById('sar-'+w2.id.split('-')[1]);val=chip.textContent;}
+  else{var b=chip.parentNode;scope=document.getElementById('dm-'+b.id.split('-')[1]);val=chip.querySelector('.dl').textContent.charAt(0);}
+  if(scope)putVal(scope,val);
+});
+setRO();
+</script>
+</body>
+</html>
